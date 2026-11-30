@@ -3,61 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <title>Préstamos - Biblioteca de Babilonia</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
 <body>
-<h1>Préstamos</h1>
-<a th:href="@{/}">Volver al inicio</a>
+<div class="contenedor">
+    <div class="barra-superior">
+        <h1>Gestión de Préstamos</h1>
+        <div class="acciones-inline">
+            <a th:href="@{/}">Inicio</a>
+            <a th:href="@{/libros}">Libros</a>
+            <a th:href="@{/logout}">Cerrar sesión</a>
+        </div>
+    </div>
 
-<h2>Registrar préstamo</h2>
-<form th:action="@{/prestamos/registrar}" th:object="${prestamo}" method="post">
-    <label>Usuario:</label>
-    <select th:field="*{usuario.idUsuario}" required>
-        <option th:each="u : ${usuarios}" th:value="${u.idUsuario}" th:text="${u.nombreCompleto}"></option>
-    </select><br><br>
+    <div th:if="${error}" class="alerta-error" th:text="${error}"></div>
+    <div th:if="${exito}" class="alerta-ok" th:text="${exito}"></div>
 
-    <label>Libro:</label>
-    <select th:field="*{libro.idLibro}" required>
-        <option th:each="l : ${libros}" th:value="${l.idLibro}" th:text="|${l.titulo} (${l.copiasDisponibles} disp.)|"></option>
-    </select><br><br>
+    <h2>Registrar préstamo</h2>
+    <form th:action="@{/prestamos/registrar}" th:object="${prestamo}" method="post" class="form-grid">
+        <select th:field="*{usuario.idUsuario}" required>
+            <option th:each="u : ${usuarios}" th:value="${u.idUsuario}" th:text="${u.nombreCompleto}"></option>
+        </select>
 
-    <label>Fecha devolución prevista:</label>
-    <input type="date" th:field="*{fechaDevolucionPrevista}" required><br><br>
+        <select th:field="*{libro.idLibro}" required>
+            <option th:each="l : ${libros}" th:value="${l.idLibro}"
+                    th:text="|${l.titulo} (${l.copiasDisponibles} disp.)|"></option>
+        </select>
 
-    <button type="submit">Prestar</button>
-</form>
+        <input type="date" th:field="*{fechaDevolucionPrevista}" required>
+        <button type="submit">Prestar</button>
+    </form>
 
-<h2>Listado de préstamos</h2>
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Usuario</th>
-        <th>Libro</th>
-        <th>Fecha préstamo</th>
-        <th>Devolución prevista</th>
-        <th>Devolución real</th>
-        <th>Estado</th>
-        <th>Acción</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="p : ${prestamos}">
-        <td th:text="${p.idPrestamo}"></td>
-        <td th:text="${p.usuario.nombreCompleto}"></td>
-        <td th:text="${p.libro.titulo}"></td>
-        <td th:text="${p.fechaPrestamo}"></td>
-        <td th:text="${p.fechaDevolucionPrevista}"></td>
-        <td th:text="${p.fechaDevolucionReal}"></td>
-        <td th:text="${p.estadoPrestamo}"></td>
-        <td>
-            <form th:if="${p.estadoPrestamo != 'DEVUELTO'}"
-                  th:action="@{/prestamos/{id}/devolver(id=${p.idPrestamo})}"
-                  method="post">
-                <button type="submit">Devolver</button>
-            </form>
-        </td>
-    </tr>
-    </tbody>
-</table>
+    <h2>Listado de préstamos</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Usuario</th>
+            <th>Libro</th>
+            <th>Fecha préstamo</th>
+            <th>Devolución prevista</th>
+            <th>Devolución real</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${prestamos}">
+            <td th:text="${p.idPrestamo}"></td>
+            <td th:text="${p.usuario.nombreCompleto}"></td>
+            <td th:text="${p.libro.titulo}"></td>
+            <td th:text="${p.fechaPrestamo}"></td>
+            <td th:text="${p.fechaDevolucionPrevista}"></td>
+            <td th:text="${p.fechaDevolucionReal}"></td>
+            <td th:text="${p.estadoPrestamo}"></td>
+            <td class="acciones-inline">
+                <form th:if="${p.estadoPrestamo != 'DEVUELTO'}"
+                      th:action="@{/prestamos/{id}/devolver(id=${p.idPrestamo})}"
+                      method="post">
+                    <button type="submit">Devolver</button>
+                </form>
+                <form th:if="${esAdmin}" th:action="@{/prestamos/{id}/eliminar(id=${p.idPrestamo})}" method="post">
+                    <button type="submit">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
 </body>
 </html>

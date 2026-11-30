@@ -3,53 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <title>Libros - Biblioteca de Babilonia</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
 <body>
-<h1>Libros</h1>
-<a th:href="@{/}">Volver al inicio</a>
+<div class="contenedor">
+    <div class="barra-superior">
+        <h1>Gestión de Libros</h1>
+        <div class="acciones-inline">
+            <a th:href="@{/}">Inicio</a>
+            <a th:href="@{/prestamos}">Préstamos</a>
+            <a th:href="@{/logout}">Cerrar sesión</a>
+        </div>
+    </div>
 
-<h2>Registrar libro</h2>
-<form th:action="@{/libros/guardar}" th:object="${libro}" method="post">
-    <label>Título:</label>
-    <input type="text" th:field="*{titulo}" required><br><br>
+    <div th:if="${error}" class="alerta-error" th:text="${error}"></div>
+    <div th:if="${exito}" class="alerta-ok" th:text="${exito}"></div>
 
-    <label>Autor:</label>
-    <input type="text" th:field="*{autor}" required><br><br>
+    <h2>Registrar o editar libro</h2>
+    <form th:action="@{/libros/guardar}" th:object="${libro}" method="post" class="form-grid">
+        <input type="hidden" th:field="*{idLibro}">
+        <input type="text" th:field="*{titulo}" placeholder="Título" required>
+        <input type="text" th:field="*{autor}" placeholder="Autor" required>
+        <input type="text" th:field="*{isbn}" placeholder="ISBN" required>
+        <input type="text" th:field="*{categoria}" placeholder="Categoría" required>
+        <input type="number" th:field="*{copiasDisponibles}" placeholder="Copias disponibles" min="0" required>
+        <div class="acciones-inline">
+            <button type="submit">Guardar</button>
+            <a th:href="@{/libros}"><button type="button">Limpiar</button></a>
+        </div>
+    </form>
 
-    <label>ISBN:</label>
-    <input type="text" th:field="*{isbn}" required><br><br>
+    <h2>Buscar / filtrar libros</h2>
+    <form th:action="@{/libros}" method="get" class="acciones-inline">
+        <input type="text" name="filtro" th:value="${filtro}" placeholder="Título, autor, ISBN o categoría">
+        <button type="submit">Buscar</button>
+        <a th:href="@{/libros}"><button type="button">Ver todos</button></a>
+    </form>
 
-    <label>Categoría:</label>
-    <input type="text" th:field="*{categoria}" required><br><br>
-
-    <label>Copias disponibles:</label>
-    <input type="number" th:field="*{copiasDisponibles}" min="0" required><br><br>
-
-    <button type="submit">Guardar</button>
-</form>
-
-<h2>Listado de libros</h2>
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Título</th>
-        <th>Autor</th>
-        <th>ISBN</th>
-        <th>Categoría</th>
-        <th>Copias</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="l : ${libros}">
-        <td th:text="${l.idLibro}"></td>
-        <td th:text="${l.titulo}"></td>
-        <td th:text="${l.autor}"></td>
-        <td th:text="${l.isbn}"></td>
-        <td th:text="${l.categoria}"></td>
-        <td th:text="${l.copiasDisponibles}"></td>
-    </tr>
-    </tbody>
-</table>
+    <h2>Listado de libros</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Título</th>
+            <th>Autor</th>
+            <th>ISBN</th>
+            <th>Categoría</th>
+            <th>Copias</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="l : ${libros}">
+            <td th:text="${l.idLibro}"></td>
+            <td th:text="${l.titulo}"></td>
+            <td th:text="${l.autor}"></td>
+            <td th:text="${l.isbn}"></td>
+            <td th:text="${l.categoria}"></td>
+            <td th:text="${l.copiasDisponibles}"></td>
+            <td class="acciones-inline">
+                <a th:href="@{/libros/editar/{id}(id=${l.idLibro})}"><button type="button">Editar</button></a>
+                <form th:action="@{/libros/{id}/eliminar(id=${l.idLibro})}" method="post">
+                    <button type="submit">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
 </body>
 </html>

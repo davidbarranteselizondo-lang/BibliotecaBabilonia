@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Iniciar Sesión - Biblioteca de Babilonia</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<div class="contenedor">
+    <h1>Biblioteca de Babilonia</h1>
+    <h2>Iniciar sesión</h2>
+
+    <div th:if="${error}" class="alerta-error" th:text="${error}"></div>
+
+    <form th:action="@{/login}" method="post" class="form-grid">
+        <input type="email" name="correo" placeholder="Correo electrónico" required>
+        <input type="password" name="contrasena" placeholder="Contraseña" required>
+        <button type="submit">Ingresar</button>
+    </form>
+</div>
+</body>
+</html>

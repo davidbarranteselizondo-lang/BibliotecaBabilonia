@@ -6,6 +6,7 @@ import com.example.bibliotecababilonia.repository.LibroRepository;
 import com.example.bibliotecababilonia.repository.PrestamoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDate;
 import java.util.List;
 
@@ -26,11 +27,21 @@ public class PrestamoService {
 
     @Transactional
     public Prestamo registrarPrestamo(Prestamo prestamo) {
-        Libro libro = libroRepository.findById(prestamo.getLibro().getIdLibro())
-                .orElseThrow(() -> new IllegalArgumentException("Libro no encontrado"));
+        if (prestamo.getLibro() == null || prestamo.getLibro().getIdLibro() == null) {
+            throw new IllegalArgumentException("Debe seleccionar un libro.");
+        }
+        if (prestamo.getUsuario() == null || prestamo.getUsuario().getIdUsuario() == null) {
+            throw new IllegalArgumentException("Debe seleccionar un usuario.");
+        }
+        if (prestamo.getFechaDevolucionPrevista() == null) {
+            throw new IllegalArgumentException("Debe indicar la fecha de devolución prevista.");
+        }
 
-        if (libro.getCopiasDisponibles() <= 0) {
-            throw new IllegalStateException("No hay copias disponibles");
+        Libro libro = libroRepository.findById(prestamo.getLibro().getIdLibro())
+                .orElseThrow(() -> new IllegalArgumentException("Libro no encontrado."));
+
+        if (libro.getCopiasDisponibles() == null || libro.getCopiasDisponibles() <= 0) {
+            throw new IllegalArgumentException("No hay copias disponibles para este libro.");
         }
 
         libro.setCopiasDisponibles(libro.getCopiasDisponibles() - 1);
@@ -46,17 +57,31 @@ public class PrestamoService {
     @Transactional
     public Prestamo devolverLibro(Integer idPrestamo) {
         Prestamo prestamo = prestamoRepository.findById(idPrestamo)
-                .orElseThrow(() -> new IllegalArgumentException("Préstamo no encontrado"));
+                .orElseThrow(() -> new IllegalArgumentException("Préstamo no encontrado."));
 
         if (!"DEVUELTO".equalsIgnoreCase(prestamo.getEstadoPrestamo())) {
             prestamo.setFechaDevolucionReal(LocalDate.now());
             prestamo.setEstadoPrestamo("DEVUELTO");
 
             Libro libro = prestamo.getLibro();
-            libro.setCopiasDisponibles(libro.getCopiasDisponibles() + 1);
+            int actuales = libro.getCopiasDisponibles() == null ? 0 : libro.getCopiasDisponibles();
+            libro.setCopiasDisponibles(actuales + 1);
             libroRepository.save(libro);
         }
 
         return prestamoRepository.save(prestamo);
+    }
+
+    @Transactional
+    public void eliminarPrestamo(Integer idPrestamo) {
+        Prestamo prestamo = prestamoRepository.findById(idPrestamo)
+                .orElseThrow(() -> new IllegalArgumentException("El préstamo no existe."));
+        if ("ACTIVO".equalsIgnoreCase(prestamo.getEstadoPrestamo())) {
+            Libro libro = prestamo.getLibro();
+            int actuales = libro.getCopiasDisponibles() == null ? 0 : libro.getCopiasDisponibles();
+            libro.setCopiasDisponibles(actuales + 1);
+            libroRepository.save(libro);
+        }
+        prestamoRepository.deleteById(idPrestamo);
     }
 }

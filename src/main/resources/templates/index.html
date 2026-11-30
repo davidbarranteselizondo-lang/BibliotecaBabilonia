@@ -2,15 +2,34 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Biblioteca de Babilonia</title>
+    <title>Inicio - Biblioteca de Babilonia</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
 <body>
-<h1>Biblioteca de Babilonia</h1>
-<nav>
-    <ul>
-        <li><a th:href="@{/libros}">Gestión de Libros</a></li>
-        <li><a th:href="@{/prestamos}">Gestión de Préstamos</a></li>
-    </ul>
-</nav>
+<div class="contenedor">
+    <div class="barra-superior">
+        <div>
+            <h1>Biblioteca de Babilonia</h1>
+            <span th:text="'Usuario: ' + ${usuario.nombreCompleto} + ' (' + ${rol} + ')'"></span>
+        </div>
+        <a th:href="@{/logout}">Cerrar sesión</a>
+    </div>
+
+    <div class="tarjetas">
+        <div class="tarjeta">
+            <strong>Libros registrados</strong>
+            <div th:text="${totalLibros}">0</div>
+        </div>
+        <div class="tarjeta">
+            <strong>Préstamos registrados</strong>
+            <div th:text="${totalPrestamos}">0</div>
+        </div>
+    </div>
+
+    <nav class="acciones-inline">
+        <a th:href="@{/libros}"><button type="button">Gestión de Libros</button></a>
+        <a th:href="@{/prestamos}"><button type="button">Gestión de Préstamos</button></a>
+    </nav>
+</div>
 </body>
 </html>
