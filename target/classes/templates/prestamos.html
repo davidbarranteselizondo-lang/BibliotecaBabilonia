@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Préstamos - Biblioteca de Babilonia</title>
+</head>
+<body>
+<h1>Préstamos</h1>
+<a th:href="@{/}">Volver al inicio</a>
+
+<h2>Registrar préstamo</h2>
+<form th:action="@{/prestamos/registrar}" th:object="${prestamo}" method="post">
+    <label>Usuario:</label>
+    <select th:field="*{usuario.idUsuario}" required>
+        <option th:each="u : ${usuarios}" th:value="${u.idUsuario}" th:text="${u.nombreCompleto}"></option>
+    </select><br><br>
+
+    <label>Libro:</label>
+    <select th:field="*{libro.idLibro}" required>
+        <option th:each="l : ${libros}" th:value="${l.idLibro}" th:text="|${l.titulo} (${l.copiasDisponibles} disp.)|"></option>
+    </select><br><br>
+
+    <label>Fecha devolución prevista:</label>
+    <input type="date" th:field="*{fechaDevolucionPrevista}" required><br><br>
+
+    <button type="submit">Prestar</button>
+</form>
+
+<h2>Listado de préstamos</h2>
+<table border="1">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Usuario</th>
+        <th>Libro</th>
+        <th>Fecha préstamo</th>
+        <th>Devolución prevista</th>
+        <th>Devolución real</th>
+        <th>Estado</th>
+        <th>Acción</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="p : ${prestamos}">
+        <td th:text="${p.idPrestamo}"></td>
+        <td th:text="${p.usuario.nombreCompleto}"></td>
+        <td th:text="${p.libro.titulo}"></td>
+        <td th:text="${p.fechaPrestamo}"></td>
+        <td th:text="${p.fechaDevolucionPrevista}"></td>
+        <td th:text="${p.fechaDevolucionReal}"></td>
+        <td th:text="${p.estadoPrestamo}"></td>
+        <td>
+            <form th:if="${p.estadoPrestamo != 'DEVUELTO'}"
+                  th:action="@{/prestamos/{id}/devolver(id=${p.idPrestamo})}"
+                  method="post">
+                <button type="submit">Devolver</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
